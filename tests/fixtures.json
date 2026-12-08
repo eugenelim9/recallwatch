@@ -1,0 +1,337 @@
+{
+ "docs": [
+  {
+   "source": "CPSC",
+   "id": "27116",
+   "title": "Fantasia Trading Recalls AnkerWork Speakers",
+   "url": "u1",
+   "date": "2026-12-03",
+   "hay": "Fantasia Trading Recalls AnkerWork Speakers. Only products with model number A3305 are included. Fantasia Trading LLC",
+   "upcs": []
+  },
+  {
+   "source": "CPSC",
+   "id": "25001",
+   "title": "Acme Kettle Recall",
+   "url": "u2",
+   "date": "2025-01-01",
+   "hay": "Acme Kettle Recall. Model KT-200X kettles",
+   "upcs": [
+    " 0840059614922"
+   ]
+  },
+  {
+   "source": "openFDA/food",
+   "id": "F-1-2026",
+   "title": "Oat cookies",
+   "url": "u3",
+   "date": "2026-01-01",
+   "hay": "Sunny Oat cookies 8 oz UPC 012345678905 Sunny Foods Inc",
+   "upcs": []
+  },
+  {
+   "source": "CPSC",
+   "id": "40001",
+   "title": "HP Laptop Batteries Recalled Due to Fire Hazard",
+   "url": "u4",
+   "date": "2019-05-01",
+   "hay": "HP Laptop Batteries Recalled Due to Fire Hazard. Sold with Rocker chair bundles and model A33 stands. HP Inc",
+   "upcs": []
+  },
+  {
+   "source": "CPSC",
+   "id": "50001",
+   "title": "Zap Power Adapters Recalled Due to Shock Hazard",
+   "url": "u5",
+   "date": "2024-01-01",
+   "hay": "Zap Power Adapters Recalled Due to Shock Hazard. 12V 5W 2x24v 450F CR2032 USB3 USB-C 3.0 Drive2 chargers, model ZP4410",
+   "upcs": []
+  }
+ ],
+ "cases": [
+  {
+   "name": "exact upc via ProductUPCs (leading zero tolerant)",
+   "row": {
+    "brand": "",
+    "model": "",
+    "upc": "840059614922"
+   },
+   "expect": {
+    "2": "upc"
+   }
+  },
+  {
+   "name": "upc found in text",
+   "row": {
+    "brand": "",
+    "model": "",
+    "upc": "012345678905"
+   },
+   "expect": {
+    "3": "upc"
+   }
+  },
+  {
+   "name": "model hyphen/space insensitive",
+   "row": {
+    "brand": "",
+    "model": "kt 200x",
+    "upc": ""
+   },
+   "expect": {
+    "2": "model"
+   }
+  },
+  {
+   "name": "model in description",
+   "row": {
+    "brand": "Anker",
+    "model": "A3305",
+    "upc": ""
+   },
+   "expect": {
+    "1": "model"
+   }
+  },
+  {
+   "name": "brand only is possible",
+   "row": {
+    "brand": "Acme",
+    "model": "ZZ-999",
+    "upc": ""
+   },
+   "expect": {
+    "2": "brand"
+   }
+  },
+  {
+   "name": "brand must be whole word",
+   "row": {
+    "brand": "Cme",
+    "model": "",
+    "upc": ""
+   },
+   "expect": {}
+  },
+  {
+   "name": "short model ignored",
+   "row": {
+    "brand": "",
+    "model": "200",
+    "upc": ""
+   },
+   "expect": {}
+  },
+  {
+   "name": "short upc ignored",
+   "row": {
+    "brand": "",
+    "model": "",
+    "upc": "1234"
+   },
+   "expect": {}
+  },
+  {
+   "name": "no data no match",
+   "row": {
+    "brand": "",
+    "model": "",
+    "upc": ""
+   },
+   "expect": {}
+  },
+  {
+   "name": "unrelated",
+   "row": {
+    "brand": "Zebra",
+    "model": "QQ-1234",
+    "upc": "999999999999"
+   },
+   "expect": {}
+  },
+  {
+   "name": "title-only: exact recall title matches (HIGH 1)",
+   "row": {
+    "title": "Fantasia Trading Recalls AnkerWork Speakers"
+   },
+   "expect": {
+    "1": "title"
+   }
+  },
+  {
+   "name": "title-only: eBay-style title containing the recall title",
+   "row": {
+    "title": "NEW Fantasia Trading Recalls AnkerWork Speakers black 2 pack"
+   },
+   "expect": {
+    "1": "title"
+   }
+  },
+  {
+   "name": "title-only: case/punctuation insensitive",
+   "row": {
+    "title": "hp laptop batteries, recalled due to fire hazard!"
+   },
+   "expect": {
+    "4": "title"
+   }
+  },
+  {
+   "name": "title-only: model-like token typed into title",
+   "row": {
+    "title": "Anker portable speaker A3305 black"
+   },
+   "expect": {
+    "1": "model"
+   }
+  },
+  {
+   "name": "title-only: generic title no match",
+   "row": {
+    "title": "Red coffee mug large"
+   },
+   "expect": {}
+  },
+  {
+   "name": "2-letter brand HP is checked, not skipped (HIGH 2)",
+   "row": {
+    "brand": "HP"
+   },
+   "expect": {
+    "4": "brand"
+   }
+  },
+  {
+   "name": "wordy model Rocker is checked as possible (HIGH 2)",
+   "row": {
+    "model": "Rocker"
+   },
+   "expect": {
+    "4": "brand"
+   }
+  },
+  {
+   "name": "short model A33 is checked as possible (HIGH 2)",
+   "row": {
+    "model": "A33"
+   },
+   "expect": {
+    "4": "brand"
+   }
+  },
+  {
+   "name": "generic spec in title is only possible: 12V adapter",
+   "row": {
+    "title": "12V adapter",
+    "brand": "",
+    "model": "",
+    "upc": ""
+   },
+   "expect": {}
+  },
+  {
+   "name": "generic spec in title is only possible: 5W LED bulb",
+   "row": {
+    "title": "5W LED bulb",
+    "brand": "",
+    "model": "",
+    "upc": ""
+   },
+   "expect": {}
+  },
+  {
+   "name": "generic spec in title is only possible: USB-C 3.0 cable",
+   "row": {
+    "title": "USB-C 3.0 cable",
+    "brand": "",
+    "model": "",
+    "upc": ""
+   },
+   "expect": {}
+  },
+  {
+   "name": "generic spec in title is only possible: Blender 2x24v",
+   "row": {
+    "title": "Blender 2x24v",
+    "brand": "",
+    "model": "",
+    "upc": ""
+   },
+   "expect": {
+    "5": "spec"
+   }
+  },
+  {
+   "name": "generic spec in title is only possible: Air fryer oven safe 450F",
+   "row": {
+    "title": "Air fryer oven safe 450F",
+    "brand": "",
+    "model": "",
+    "upc": ""
+   },
+   "expect": {
+    "5": "spec"
+   }
+  },
+  {
+   "name": "generic spec in title is only possible: Panasonic CR2032 coin battery",
+   "row": {
+    "title": "Panasonic CR2032 coin battery",
+    "brand": "",
+    "model": "",
+    "upc": ""
+   },
+   "expect": {
+    "5": "spec"
+   }
+  },
+  {
+   "name": "generic spec in title is only possible: USB3 hub",
+   "row": {
+    "title": "USB3 hub",
+    "brand": "",
+    "model": "",
+    "upc": ""
+   },
+   "expect": {
+    "5": "spec"
+   }
+  },
+  {
+   "name": "generic spec in title is only possible: Drive2 gaming chair",
+   "row": {
+    "title": "Drive2 gaming chair",
+    "brand": "",
+    "model": "",
+    "upc": ""
+   },
+   "expect": {
+    "5": "spec"
+   }
+  },
+  {
+   "name": "distinctive title model still strong (ZP4410)",
+   "row": {
+    "title": "Zap charger ZP4410 black",
+    "brand": "",
+    "model": "",
+    "upc": ""
+   },
+   "expect": {
+    "5": "model"
+   }
+  },
+  {
+   "name": "model column still strong for CR2032",
+   "row": {
+    "title": "",
+    "brand": "",
+    "model": "CR2032",
+    "upc": ""
+   },
+   "expect": {
+    "5": "model"
+   }
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>recallwatch - free CSV recall check (CPSC)</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#222}
+.box{background:#fff8e1;border:1px solid #e0c36a;padding:.7rem 1rem;border-radius:6px}
+table{border-collapse:collapse;width:100%;margin:1rem 0}td,th{border:1px solid #ccc;padding:.3rem .5rem;text-align:left;font-size:14px;vertical-align:top}
+.match{background:#fde2e2}.possible{background:#fff3cd}button{font-size:16px;padding:.4rem .9rem}</style></head><body>
+<h1>recallwatch</h1>
+<p>Check a product list against U.S. CPSC recalls (every year CPSC publishes, back to 1973; the exact range loaded is shown with your results). Your CSV is processed in your browser and is never uploaded.</p>
+<p class="box"><b>Read first:</b> AI-assisted free tool using fuzzy matching on public data. Results are incomplete and are not safety or legal advice. "No match found" is not a clearance. Verify every result against the official recall notice and your product label.</p>
+<p>CSV columns: <code>title, brand, model, upc</code> (header row required). <a id="sample" href="#">Download sample</a></p>
+<p><input type="file" id="f" accept=".csv,text/csv"> Recalls since <input id="since" value="1973-01-01" size="10"> <button id="go" disabled>Check</button></p>
+<p id="msg" role="status"></p><p id="err" class="box" hidden style="background:#fde2e2;border-color:#c33"></p><div id="out"></div><p><button id="dl" hidden>Download results CSV</button></p>
+<p><small>Data: CPSC Recalls API (saferproducts.gov), public. openFDA (food/drug/device) is available in the command-line version. Source: recallwatch.py in this repo. Free lead-gen test; no accounts, no uploads.</small></p>
+<script src="matcher.js"></script>
+<script>
+var rows = [], results = [], $ = function (i) { return document.getElementById(i); };
+$("sample").onclick = function (e) { e.preventDefault(); var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["title,brand,model,upc\nPortable speaker,Anker,A3305,\nKettle,Acme,KT-200X,840059614922\n"], {type: "text/csv"}));
+  a.download = "sample.csv"; a.click(); };
+$("f").onchange = function () {
+  var file = this.files[0]; rows = []; $("go").disabled = true; $("err").hidden = true;
+  if (!file) return;
+  if (file.size > RecallWatch.MAX_BYTES) { $("msg").textContent = "File too large (" + Math.round(file.size / 1000) + " KB; max " + RecallWatch.MAX_BYTES / 1000 + " KB). Split it or use the command-line version."; return; }
+  var r = new FileReader(); r.onload = function () {
+    rows = RecallWatch.parseCsv(r.result);
+    if (rows.length > RecallWatch.MAX_ROWS) { $("msg").textContent = rows.length + " rows; max " + RecallWatch.MAX_ROWS + " per run. Split the file or use the command-line version."; rows = []; return; }
+    $("msg").textContent = rows.length + " rows loaded"; $("go").disabled = !rows.length; };
+  r.readAsText(file); };
+function fail(msg) { results = []; $("out").innerHTML = ""; $("dl").hidden = true; $("msg").textContent = "";
+  $("err").hidden = false; $("err").textContent = "COULD NOT CHECK: " + msg + " This is NOT an all-clear: no rows were checked. Try again later or use the command-line version."; $("go").disabled = !rows.length; }
+$("go").onclick = function () {
+  var since = $("since").value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(since)) { $("msg").textContent = "Date must be YYYY-MM-DD"; return; }
+  $("err").hidden = true; $("out").innerHTML = ""; $("dl").hidden = true;
+  $("msg").textContent = "Loading CPSC recalls (up to ~30 MB for all years)..."; $("go").disabled = true;
+  fetch("https://www.saferproducts.gov/RestWebServices/Recall?format=json&RecallDateStart=" + since)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (data) {
+      var docs = RecallWatch.validateCpsc(data).map(RecallWatch.cpscDoc), cov = RecallWatch.coverage(docs, since);
+      return RecallWatch.checkAll(rows, docs, function (i, n) { $("msg").textContent = "Checking " + i + " / " + n + " rows..."; })
+        .then(function (res) { results = res; render(docs.length, cov); $("go").disabled = false; });
+    })
+    .catch(function (e) { fail("CPSC data failed to load or looked incomplete (" + e.message + ")."); });
+};
+function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function link(h) { var u = /^https?:\/\//.test(h.url) ? h.url : ""; return (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' : "") + esc(h.id + " " + h.title) + (u ? "</a>" : ""); }
+function note(s) { return s === "match" ? "match on UPC/model: verify the label and lot against the official notice" : s === "possible" ? "possible match, verify the label" : "no match found in data checked (not a clearance). " + COV; }
+var COV = "";
+function render(n, cov) { COV = cov;
+  var c = {match: 0, possible: 0, "no match found": 0}; results.forEach(function (r) { c[r.status]++; });
+  $("msg").textContent = n + " recalls checked. " + cov + " " + c.match + " match, " + c.possible + " possible, " + c["no match found"] + " no match found.";
+  var h = "<table><tr><th>Item</th><th>Status</th><th>Exact (UPC/model)</th><th>Possible (brand only)</th><th>Warnings</th></tr>";
+  results.forEach(function (r) { h += '<tr class="' + (r.status === "match" ? "match" : r.status === "possible" ? "possible" : "") + '"><td>' + esc(r.row.title || r.row.brand || r.row.model) +
+    "</td><td>" + esc(note(r.status)) + "</td><td>" + r.exact.map(function (x) { return link(x) + " (" + x.type + ")"; }).join("<br>") +
+    "</td><td>" + r.possible.slice(0, 5).map(link).join("<br>") + (r.possible.length > 5 ? "<br>+" + (r.possible.length - 5) + " more (see CSV)" : "") + "</td><td>" + esc(r.warnings.join("; ")) + "</td></tr>"; });
+  $("out").innerHTML = h + "</table>"; $("dl").hidden = false;
+}
+$("dl").onclick = function () {
+  var L = [["title", "brand", "model", "upc", "status", "note", "exact_matches (UPC/model)", "possible_matches (brand only)", "warnings"]];
+  results.forEach(function (r) { var f = function (x) { return x.source + " " + x.id + " " + x.date + " " + x.url; };
+    L.push([r.row.title, r.row.brand, r.row.model, r.row.upc, r.status, note(r.status),
+      r.exact.map(function (x) { return f(x) + " (" + x.type + ")"; }).join(" | "), r.possible.map(f).join(" | "), r.warnings.join("; ")]); });
+  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([L.map(function (l) { return l.map(RecallWatch.csvCell).join(","); }).join("\r\n")], {type: "text/csv"}));
+  a.download = "recallwatch-results.csv"; a.click();
+};
+</script></body></html>
