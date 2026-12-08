@@ -1,7 +1,7 @@
 # recallwatch
 
 recallwatch v0: free CSV recall checker. Input title,brand,model,upc; output per-row status against CPSC recalls (browser or CLI) and openFDA enforcement (CLI only).
-Free lead-gen test of reseller/thrift demand . Free and open source. No accounts, no uploads.
+Built for resellers and thrifters. Free and open source. No accounts, no uploads.
 
 ## Use
 - CLI: `python recallwatch.py items.csv [--since 2022-01-01] [--fda]` writes `items.csv.recalls.csv`. Stdlib only.
